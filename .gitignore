@@ -1,3 +1,4 @@
 # Local template/ECC test artifacts
 .ecc_test_output/
 .ecc_test_runs/
+output_video/
