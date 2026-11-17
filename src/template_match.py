@@ -13,6 +13,8 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import ref  # noqa: E402
 
+DEFAULT_COARSE_ANGLES = ",".join(str(angle) for angle in range(0, 360, 5))
+
 
 def log(message: str) -> None:
     print(message, flush=True)
@@ -240,8 +242,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--angles",
-        default="0,10,20,30,40,50,60,70,80,90,100,110,120,130,140,150,160,170,180,190,200,210,220,230,240,250,260,270,280,290,300,310,320,330,340,350,360",
-        help="第一次搜索角度列表",
+        default=DEFAULT_COARSE_ANGLES,
+        help="第一次搜索角度列表，默认 0 到 355 度、步长 5 度",
     )
     parser.add_argument("--fine-scale-step", type=float, default=0.01)
     parser.add_argument("--fine-angle-step", type=float, default=2.0)
