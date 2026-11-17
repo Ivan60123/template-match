@@ -1,3 +1,10 @@
+# 文件层级
+
+- `output` 为输出目录，测试时的输出产物放在该文件夹下面  
+- `src` 为源码  
+- `template&&corner` 是模板和角点，目前用里面的`final_template.png final_corner.json`  
+- `test_inputs` 为测试时使用的测试图像  
+
 # 所有的参数 
 
 - --template 模板图片路径
@@ -24,4 +31,4 @@
 - --motion 变换类型，选项为"translation", "euclidean", "affine", "homography"
 
 # 一般的运行命令
-`python energy_template_lab.py --template --input --output-dir --corners-json `
+`python src/template_match.py --template xxx --input xxx --output-dir xxx --corners-json xxx`
