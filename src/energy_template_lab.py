@@ -229,8 +229,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--corners-json", required=True, help="手动传入的模板四角坐标 JSON")
     parser.add_argument("--match-threshold", type=float, default=0.50, help="粗搜 matchTemplate 最低分数")
-    parser.add_argument("--fine-match-threshold", type=float, default=0.70, help="第二次精搜最低分数")
-    parser.add_argument("--ultra-match-threshold", type=float, default=0.789, help="第三次精搜最低分数")
+    parser.add_argument("--fine-match-threshold", type=float, default=0.60, help="第二次精搜最低分数")
+    parser.add_argument("--ultra-match-threshold", type=float, default=0.70, help="第三次精搜最低分数")
     parser.add_argument("--min-ecc", type=float, default=0.75)
     parser.add_argument("--max-objects", type=int, default=2)
     parser.add_argument(
