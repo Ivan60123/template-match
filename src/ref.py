@@ -190,6 +190,7 @@ def find_match_candidates(
     image_h, image_w = image_gray.shape
     template_h, template_w = template_gray.shape
     candidates: list[Candidate] = []
+    integral = cv2.integral(image_gray, sdepth=cv2.CV_64F)
 
 #主要流程：遍历每个角度然后遍历每个缩放尺度进行匹配，计算相似度
 
@@ -224,15 +225,29 @@ def find_match_candidates(
             if ys.size == 0:
                 continue
 
-            scale_candidates: list[Candidate] = []
+            # 先向量化过滤低亮度区域，再只为当前尺度的前若干个峰创建 Candidate。
+            sums = (
+                integral[ys + resized_h, xs + resized_w]
+                - integral[ys, xs + resized_w]
+                - integral[ys + resized_h, xs]
+                + integral[ys, xs]
+            )
+            means = sums / float(resized_w * resized_h)
+            valid = means >= MIN_CANDIDATE_MEAN_V
+            ys = ys[valid]
+            xs = xs[valid]
+            if ys.size == 0:
+                continue
+
+            values = response[ys, xs]
+            if ys.size > max_per_scale:
+                keep = np.argpartition(values, -max_per_scale)[-max_per_scale:]
+                ys = ys[keep]
+                xs = xs[keep]
+                values = values[keep]
+
             for y, x in zip(ys.tolist(), xs.tolist()):
-                roi = image_gray[y : y + resized_h, x : x + resized_w]
-                if roi.shape != (resized_h, resized_w):
-                    continue
-                if float(roi.mean()) < MIN_CANDIDATE_MEAN_V:
-                    continue
-                score = float(response[y, x])
-                scale_candidates.append(
+                candidates.append(
                     Candidate(
                         x=int(x),
                         y=int(y),
@@ -240,11 +255,9 @@ def find_match_candidates(
                         height=resized_h,
                         scale=float(scale),
                         angle=float(angle),
-                        match_score=score,
+                        match_score=float(response[y, x]),
                     )
                 )
-            scale_candidates.sort(key=lambda item: item.match_score, reverse=True)
-            candidates.extend(scale_candidates[:max_per_scale])
 
     return nms_candidates(candidates, threshold=0.35)
 

@@ -13,7 +13,9 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import ref  # noqa: E402
 
+DEFAULT_COARSE_SCALES = ",".join(f"{0.10 + 0.02 * i:.2f}" for i in range(41))
 DEFAULT_COARSE_ANGLES = ",".join(str(angle) for angle in range(0, 360, 5))
+LOCAL_CANDIDATES_PER_SOURCE = 3
 
 
 def log(message: str) -> None:
@@ -27,6 +29,32 @@ def prepare_for_match(image: np.ndarray, channel: str = "v") -> np.ndarray:
     return cv2.GaussianBlur(gray, (3, 3), 0)
 
 
+def is_nearly_identical(a: ref.Candidate, b: ref.Candidate) -> bool:
+    """判断两个局部候选是否只是同一位置/尺度/角度的近似重复。"""
+    return (
+        abs(a.x - b.x) < 2
+        and abs(a.y - b.y) < 2
+        and abs(a.scale - b.scale) < 0.005
+        and abs(a.angle - b.angle) < 1.0
+    )
+
+
+def select_local_candidates(
+    candidates: Sequence[ref.Candidate],
+    limit: int = LOCAL_CANDIDATES_PER_SOURCE,
+) -> list[ref.Candidate]:
+    """按匹配分数保留最多 limit 个近似不重复的局部候选。"""
+    ordered = sorted(candidates, key=lambda item: item.match_score, reverse=True)
+    selected: list[ref.Candidate] = []
+    for candidate in ordered:
+        if any(is_nearly_identical(candidate, item) for item in selected):
+            continue
+        selected.append(candidate)
+        if len(selected) >= limit:
+            break
+    return selected
+
+
 def refine_candidates_local(
     image_gray: np.ndarray,
     template_gray: np.ndarray,
@@ -35,20 +63,20 @@ def refine_candidates_local(
     angle_step: float,
     scale_radius: float,
     angle_radius: float,
-    match_threshold: float, #模板匹配筛选的最低分数
+    match_threshold: float,
     max_candidates: int,
 ) -> list[ref.Candidate]:
     """在当前候选附近做局部多尺度、多角度精搜。"""
-    #对候选目标排序，按照相似度从高到低，取前max_candidates个
     source_candidates = sorted(
         source_candidates,
         key=lambda item: item.match_score,
         reverse=True,
-    )[:max_candidates]
+    )
+    if max_candidates > 0:
+        source_candidates = source_candidates[:max_candidates]
 
     candidates: list[ref.Candidate] = []
 
-#先扩展一下ROI区域
     for coarse in source_candidates:
         margin = max(10, int(round(max(coarse.width, coarse.height) * 0.1)))
         x0 = max(0, coarse.x - margin)
@@ -75,13 +103,12 @@ def refine_candidates_local(
         )
         if not local_candidates:
             continue
-        local_candidates.sort(key=lambda item: item.match_score, reverse=True)
-        best = local_candidates[0]
-        best.x += x0
-        best.y += y0
-        candidates.append(best)
+        for candidate in select_local_candidates(local_candidates):
+            candidate.x += x0
+            candidate.y += y0
+            candidates.append(candidate)
 
-    return ref.nms_candidates(candidates, threshold=0.35)
+    return candidates
 
 
 def match_image(
@@ -101,6 +128,7 @@ def match_image(
     match_threshold: float,         #第一轮全局匹配的最低分数
     fine_match_threshold: float,
     ultra_match_threshold: float,
+    post_match_threshold: float,
     min_ecc: float,
     template_corners: np.ndarray,
     max_objects: int=2,       #最多保留两个最终结果
@@ -121,7 +149,7 @@ def match_image(
     )
     coarse_candidates = ref.nms_candidates(coarse_candidates, threshold=0.35)
 
-    # 第二轮：1% 尺度、2° 角度。
+    # 第二轮：1% 尺度、2° 角度局部搜索。
     medium_candidates = refine_candidates_local(
         image_gray=image_gray,
         template_gray=template_gray,
@@ -134,7 +162,7 @@ def match_image(
         max_candidates=max_coarse_candidates,
     )
 
-    # 第三轮：0.25% 尺度、0.5° 角度。
+    # 第三轮：0.1% 尺度、0.1° 角度局部搜索。
     fine_candidates = refine_candidates_local(
         image_gray=image_gray,
         template_gray=template_gray,
@@ -147,18 +175,57 @@ def match_image(
         max_candidates=max_coarse_candidates,
     )
 
-    return ref.refine_and_deduplicate(
-        candidates=fine_candidates,
-        image_gray=image_gray,
-        template_gray=template_gray,
-        template_corners=template_corners,
-        motion_type=motion,
-        max_iterations=1000,
-        epsilon=1e-7,
-        gauss_filter_size=5,
-        min_ecc_score=min_ecc,
-        max_objects=max_objects,
+    ranked_candidates = sorted(
+        fine_candidates,
+        key=lambda item: item.match_score,
+        reverse=True,
     )
+    match_passed = [
+        item for item in ranked_candidates
+        if item.match_score >= post_match_threshold
+    ]
+
+    refined: list[ref.Candidate] = []
+    for candidate in match_passed:
+        refined.append(
+            ref.refine_candidate(
+                image_gray=image_gray,
+                template_gray=template_gray,
+                template_corners=template_corners,
+                candidate=candidate,
+                motion_type=motion,
+                max_iterations=1000,
+                epsilon=1e-7,
+                gauss_filter_size=5,
+                min_ecc_score=min_ecc,
+            )
+        )
+
+    ecc_accepted = sorted(
+        [
+            item for item in refined
+            if item.status == "accepted"
+            and item.ecc_score is not None
+            and item.ecc_score >= min_ecc
+        ],
+        key=lambda item: item.ecc_score,
+        reverse=True,
+    )
+
+    kept: list[ref.Candidate] = []
+    for candidate in ecc_accepted:
+        if candidate.corners is None:
+            continue
+        if any(
+            kept_item.corners is not None
+            and ref.polygon_iou(candidate.corners, kept_item.corners) > 0.35
+            for kept_item in kept
+        ):
+            continue
+        kept.append(candidate)
+        if len(kept) >= max_objects:
+            break
+    return kept
 
 
 def load_template_corners(args: argparse.Namespace) -> np.ndarray:
@@ -195,6 +262,7 @@ def real_image_test(
         args.match_threshold,
         args.fine_match_threshold,
         args.ultra_match_threshold,
+        args.post_match_threshold,
         args.min_ecc,
         max_objects=args.max_objects,
         channel=args.channel,
@@ -208,7 +276,10 @@ def real_image_test(
     annotated = ref.draw_annotations(image, objects)
     ref.write_image(result_path, annotated)
 
-    log(f"[ECC ] motion={args.motion}, min_score={args.min_ecc}")
+    log(
+        f"[ECC ] motion={args.motion}, min_score={args.min_ecc}, "
+        f"post_match={args.post_match_threshold}"
+    )
     log(f"[输入] {image_path.name}: 检出 {len(objects)} 个候选")
     log(f"       可视化: {result_path}")
     return result_path
@@ -230,14 +301,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="ECC 几何变换类型",
     )
     parser.add_argument("--corners-json", required=True, help="手动传入的模板四角坐标 JSON")
-    parser.add_argument("--match-threshold", type=float, default=0.50, help="粗搜 matchTemplate 最低分数")
-    parser.add_argument("--fine-match-threshold", type=float, default=0.60, help="第二次精搜最低分数")
-    parser.add_argument("--ultra-match-threshold", type=float, default=0.70, help="第三次精搜最低分数")
+    parser.add_argument("--match-threshold", type=float, default=0.0, help="第一轮匹配最低分数")
+    parser.add_argument("--fine-match-threshold", type=float, default=0.0, help="第二轮匹配最低分数")
+    parser.add_argument("--ultra-match-threshold", type=float, default=0.0, help="第三轮匹配最低分数")
+    parser.add_argument("--post-match-threshold", type=float, default=0.5, help="三轮结束后进入 ECC 的最低匹配分数")
     parser.add_argument("--min-ecc", type=float, default=0.75)
     parser.add_argument("--max-objects", type=int, default=2)
     parser.add_argument(
         "--scales",
-        default="0.10,0.12,0.14,0.16,0.18,0.20,0.22,0.24,0.26,0.28,0.30,0.32,0.34,0.36,0.38,0.40,0.42,0.44,0.46,0.48,0.50,0.52,0.54,0.56,0.58,0.60,0.62,0.64,0.66,0.68,0.70,0.72,0.74,0.76,0.78,0.80,0.82,0.84,0.86,0.88,0.90",
+        default=DEFAULT_COARSE_SCALES,
         help="第一次搜索尺度列表",
     )
     parser.add_argument(
@@ -253,7 +325,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ultra-angle-step", type=float, default=0.1)
     parser.add_argument("--ultra-scale-radius", type=float, default=0.005)
     parser.add_argument("--ultra-angle-radius", type=float, default=1.0)
-    parser.add_argument("--max-coarse-candidates", type=int, default=5)
+    parser.add_argument(
+        "--max-coarse-candidates",
+        type=int,
+        default=0,
+        help="每轮最多处理的来源候选数，0 表示不限制",
+    )
     return parser
 
 

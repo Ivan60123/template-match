@@ -12,9 +12,10 @@
 - --output-dir 输出路径
 - --channel (可选，默认v) 图像通道，v或者gray
 - --corners-json 角点的JSON文件
-- --match-threshold 第一次搜索的最低模板匹配阈值，默认0.5
-- --fine-match-threshold 第二次阈值，默认0.7
-- --ultra-match-threshold 第三次阈值，默认0.789
+- --match-threshold 第一轮匹配最低阈值，默认0
+- --fine-match-threshold 第二轮匹配最低阈值，默认0
+- --ultra-match-threshold 第三轮匹配最低阈值，默认0
+- --post-match-threshold 三轮结束后进入ECC的最低匹配分数，默认0.5
 - --min-ecc 最小ecc阈值，默认0.75
 - --max-objects 最多保留结果数，默认2
 - --scales 第一次搜索的尺度列表
@@ -27,8 +28,16 @@
 - --ultra-angle-step
 - --ultra-scale-radius
 - --ultra-angle-radius
-- --max-coarse-candidates
+- --max-coarse-candidates 每轮最多处理的来源候选数，默认0表示不限制
 - --motion 变换类型，选项为"translation", "euclidean", "affine", "homography"
+
+# 当前匹配流程
+
+1. 第一轮、第二轮、第三轮匹配默认都不设置阈值。
+2. 每个来源候选在局部细化后最多保留3个近似不重复的候选。
+3. 三轮结束后只保留匹配分数不低于0.5的候选。
+4. 所有通过匹配阈值的候选都会进入ECC。
+5. ECC分数不低于0.75后，按ECC分数排序并去重，最多保留`--max-objects`个。
 
 # 一般的运行命令
 `python src/template_match.py --template xxx --input xxx --output-dir xxx --corners-json xxx`
