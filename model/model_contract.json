@@ -1,0 +1,75 @@
+{
+  "model": "kpt-energy-home613-comp1000-20261111-384x640.onnx",
+  "architecture": "YOLO11n-Pose with custom IO wrapper",
+  "opset": 12,
+  "input": {
+    "name": "images",
+    "shape": [
+      1,
+      384,
+      640,
+      3
+    ],
+    "dtype": "float32",
+    "layout": "NHWC",
+    "color": "BGR",
+    "range": [
+      0,
+      255
+    ],
+    "resize": "stretch bilinear",
+    "external_normalization": false
+  },
+  "output": {
+    "name": "output0",
+    "shape": [
+      1,
+      5040,
+      13
+    ],
+    "dtype": "float32",
+    "channels": [
+      "P0.x",
+      "P0.y",
+      "P1.x",
+      "P1.y",
+      "P2.x",
+      "P2.y",
+      "P3.x",
+      "P3.y",
+      "blue_score",
+      "red_score",
+      "R_score",
+      "T_score",
+      "A_score"
+    ],
+    "keypoint_units": "input pixels",
+    "nms_in_graph": false
+  },
+  "classes": [
+    "blue_R",
+    "blue_T",
+    "blue_A",
+    "red_R",
+    "red_T",
+    "red_A"
+  ],
+  "coordinate_restore": {
+    "x": "x_input * original_width / 640",
+    "y": "y_input * original_height / 384"
+  },
+  "default_decoder_policy": "export",
+  "default_topk": 128,
+  "color_threshold": 0.5,
+  "tag_thresholds": [
+    0.3,
+    0.5,
+    0.5
+  ],
+  "score": "max(color)*max(tag)",
+  "postprocess": "cross-class quadrilateral SAT overlap suppression; <=1 R and <=5 fans",
+  "p2_refinement_included": false,
+  "hsv_color_correction_included": false,
+  "docs": "docs/INTERFACE.md",
+  "sha256": "6916fbe7664fec100b8fc209daaefd250132e742f70550a63f2becbaba0b6227"
+}

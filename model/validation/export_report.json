@@ -1,0 +1,25 @@
+{
+  "pt": "/home/radar/rune-train/runs/home613_competition1000_v1/weights/best.pt",
+  "onnx": "/home/radar/rune-train/export/kpt-energy-home613-comp1000-20261111-384x640.onnx",
+  "opset": 12,
+  "size_mb": 10.92,
+  "input": [
+    1,
+    384,
+    640,
+    3
+  ],
+  "output": [
+    1,
+    5040,
+    13
+  ],
+  "max_abs_diff_vs_torch": 0.000335693359375,
+  "frames": 60,
+  "det_per_frame_mean": 2.55,
+  "onnx_vs_ultralytics_kpt_med_px": 0.01023044902831316,
+  "onnx_vs_ultralytics_kpt_p90_px": 0.020262652635574353,
+  "student_vs_teacher_kpt_med_px": 1.2407172918319702,
+  "student_vs_teacher_kpt_p90_px": 2.38608341217041,
+  "teacher_det_per_frame_mean": 2.5166666666666666
+}

@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-15",
+  "environment": {
+    "python": "3.10.12",
+    "numpy": "1.26.4",
+    "opencv": "4.5.4",
+    "onnxruntime": "1.23.2"
+  },
+  "model": "kpt-energy-home613-comp1000-20261111-384x640.onnx",
+  "checks": {
+    "model_schema_and_zero_input": "passed",
+    "preprocess_and_decoder_self_tests": "passed",
+    "python_actual_image_inference": "passed (home + competition)",
+    "python_video_encode_decode_and_jsonl": "passed (8-frame synthetic clip constructed from one real image; IO smoke test, not tracking accuracy)",
+    "cpp_decoder_compile_and_self_test": "passed",
+    "cpp_openvino_example_compile": "passed",
+    "cpp_openvino_real_image_inference": "passed"
+  },
+  "python_cpp_same_raw_tensor_comparison": [
+    {
+      "source_type": "home",
+      "policy": "export",
+      "detections": 2,
+      "python_cpp_max_coordinate_difference_px": 0.0004938964843859139
+    },
+    {
+      "source_type": "home",
+      "policy": "repository",
+      "detections": 2,
+      "python_cpp_max_coordinate_difference_px": 0.0004938964843859139
+    },
+    {
+      "source_type": "competition",
+      "policy": "export",
+      "detections": 3,
+      "python_cpp_max_coordinate_difference_px": 0.00044970703129365575
+    },
+    {
+      "source_type": "competition",
+      "policy": "repository",
+      "detections": 3,
+      "python_cpp_max_coordinate_difference_px": 0.00044970703129365575
+    }
+  ],
+  "not_tested": [
+    "Recipient hardware and repository integration",
+    "CUDA/TensorRT providers",
+    "Realtime end-to-end latency",
+    "Camera calibration/PnP/control",
+    "New domain accuracy or P2 temporal stability"
+  ]
+}
