@@ -371,6 +371,7 @@ def process_image(
     channel: str,
     motion: str,
     min_ecc: float,
+    button: int,
     max_objects: int,
     min_model_score: float,
     max_iterations: int,
@@ -450,7 +451,7 @@ def process_image(
             result.inside_image = _inside_image(final_corners, image.shape)
             if _polygon_area(final_corners) < 1.0:
                 result.status = "review_invalid_polygon"
-            elif ecc_score < float(min_ecc):
+            elif int(button) == 1 and ecc_score < float(min_ecc):
                 result.status = "review_low_ecc"
             elif not result.inside_image:
                 result.status = "review_outside_image"
@@ -558,6 +559,7 @@ def write_report(
         "model_policy": args.model_policy,
         "topk": args.topk,
         "min_ecc": args.min_ecc,
+        "button": args.button,
         "max_objects": args.max_objects,
         "detected_non_r_count": len(all_results),
         "accepted_count": len(accepted),
@@ -594,7 +596,7 @@ def run(args: argparse.Namespace) -> Path:
     log(f"[模板] {template_path}")
     log(f"[角点] {corners_path}")
     log(
-        f"[ECC ] motion={args.motion}, min_score={args.min_ecc}, "
+        f"[ECC ] motion={args.motion}, min_score={args.min_ecc}, button={args.button}, "
         f"channel={args.channel}, max_objects={args.max_objects}"
     )
 
@@ -612,6 +614,7 @@ def run(args: argparse.Namespace) -> Path:
         channel=args.channel,
         motion=args.motion,
         min_ecc=args.min_ecc,
+        button=args.button,
         max_objects=args.max_objects,
         min_model_score=args.min_model_score,
         max_iterations=args.ecc_max_iterations,
@@ -675,6 +678,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="ECC 几何变换类型",
     )
     parser.add_argument("--min-ecc", type=float, default=DEFAULT_MIN_ECC, help="ECC 接受阈值")
+    parser.add_argument(
+        "--button",
+        type=int,
+        choices=(0, 1),
+        default=1,
+        help="0 表示取消 ECC 阈值筛选，1 表示使用 min-ecc 阈值筛选",
+    )
     parser.add_argument("--max-objects", type=int, default=DEFAULT_MAX_OBJECTS, help="最多保留目标数")
     parser.add_argument(
         "--model-policy",
