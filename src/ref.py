@@ -483,8 +483,6 @@ def draw_annotations(
     for index, item in enumerate(objects):
         if item.corners is None:
             continue
-        points = np.asarray(item.corners, dtype=np.float32).round().astype(np.int32)
-        color = colors[index % len(colors)]
 
         # 绿色线：把模板中的圆环、灯带等有效轮廓变换到原图。
         for line in item.overlay_lines or []:
@@ -498,18 +496,5 @@ def draw_annotations(
                     1,
                     cv2.LINE_AA,
                 )
-
-        for point_index, point in enumerate(points):
-            cv2.circle(output, tuple(point.tolist()), 5, color, -1, cv2.LINE_AA)
-            cv2.putText(
-                output,
-                f"p{point_index}",
-                (int(point[0]) + 5, int(point[1]) - 5),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.45,
-                color,
-                1,
-                cv2.LINE_AA,
-            )
 
     return output

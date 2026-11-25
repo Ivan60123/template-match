@@ -453,8 +453,6 @@ def process_image(
                 result.status = "review_invalid_polygon"
             elif int(button) == 1 and ecc_score < float(min_ecc):
                 result.status = "review_low_ecc"
-            elif not result.inside_image:
-                result.status = "review_outside_image"
             else:
                 result.status = "accepted"
             result.overlay_lines = ref.template_overlay_lines(
@@ -510,33 +508,9 @@ def _candidate_from_result(result: EccResult) -> ref.Candidate:
 
 
 def draw_results(image: np.ndarray, results: Sequence[EccResult]) -> np.ndarray:
-    """Keep the existing contour/corner drawing style and add score labels."""
+    """Draw template contours only. No text, no score labels."""
     candidates = [_candidate_from_result(result) for result in results if result.corners is not None]
-    output = ref.draw_annotations(image, candidates)
-    for result in results:
-        if result.corners is None:
-            continue
-        point = np.rint(result.corners[0]).astype(np.int32)
-        label = (
-            f"{result.model_name} "
-            f"m={result.model_score:.2f} "
-            f"ecc={result.ecc_score:.3f}"
-            if result.ecc_score is not None
-            else result.model_name
-        )
-        x = int(np.clip(point[0] + 6, 4, max(4, output.shape[1] - 260)))
-        y = int(np.clip(point[1] - 10, 16, max(16, output.shape[0] - 4)))
-        cv2.putText(
-            output,
-            label,
-            (x, y),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.48,
-            (255, 255, 0),
-            1,
-            cv2.LINE_AA,
-        )
-    return output
+    return ref.draw_annotations(image, candidates)
 
 
 def write_report(
