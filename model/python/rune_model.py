@@ -5,7 +5,7 @@ import numpy as np
 
 WIDTH, HEIGHT, CHANNELS = 640, 384, 13
 NAMES = ('blue_R','blue_T','blue_A','red_R','red_T','red_A')
-DEFAULT_MODEL = Path(__file__).resolve().parents[1]/'models/kpt-energy-home613-comp1000-20261111-384x640.onnx'
+DEFAULT_MODEL = Path(__file__).resolve().parents[1]/'models/using_models.onnx'
 
 def preprocess(bgr):
     if bgr is None or bgr.ndim != 3 or bgr.shape[2] != 3:

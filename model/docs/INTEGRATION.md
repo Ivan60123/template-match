@@ -10,7 +10,7 @@
 import cv2
 from rune_model import RuneModel
 
-model = RuneModel('/你的工程/models/kpt-energy-home613-comp1000-20261111-384x640.onnx')
+model = RuneModel('/你的工程/models/using_models.onnx')
 frame = cv2.imread('/你的图片.jpg')  # uint8 BGR
 for target in model.predict(frame):
     print(target['name'], target['score'])
@@ -46,7 +46,7 @@ cmake --build cpp_build -j2
 
 ```bash
 ./cpp_build/openvino_image \
-  models/kpt-energy-home613-comp1000-20261111-384x640.onnx \
+  models/using_models.onnx \
   /你的图片.jpg /输出结果.jpg
 ```
 

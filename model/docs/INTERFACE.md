@@ -2,7 +2,7 @@
 
 ## 文件与运行环境
 
-文件：`models/kpt-energy-home613-comp1000-20261111-384x640.onnx`；opset 12；约10.92 MB。
+文件：`models/using_models.onnx`（当前为 `kpt-energy-ckj-T2-20261124-384x640.onnx`）；opset 12；约10.93 MB。
 
 模型是单文件ONNX，权重位于文件内部，不依赖外部参数文件。建议先使用本包ONNX Runtime CPU示例对拍，再迁移OpenVINO/TensorRT。模型无需训练环境，但对应运行时、OpenCV及NumPy需要由接收方安装。
 

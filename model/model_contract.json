@@ -1,5 +1,5 @@
 {
-  "model": "kpt-energy-home613-comp1000-20261111-384x640.onnx",
+  "model": "using_models.onnx",
   "architecture": "YOLO11n-Pose with custom IO wrapper",
   "opset": 12,
   "input": {
@@ -71,5 +71,5 @@
   "p2_refinement_included": false,
   "hsv_color_correction_included": false,
   "docs": "docs/INTERFACE.md",
-  "sha256": "6916fbe7664fec100b8fc209daaefd250132e742f70550a63f2becbaba0b6227"
+  "sha256": "6d432e4dfb9b94d0e5b526773d4809f4a17de967bc67a7667a2907f890f1b5f6"
 }

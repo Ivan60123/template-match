@@ -1,6 +1,6 @@
 # 大符四关键点 ONNX 交付包
 
-模型：`kpt-energy-home613-comp1000-20261111-384x640.onnx`。
+模型：`using_models.onnx`（当前为 `kpt-energy-ckj-T2-20261124-384x640.onnx`）。
 
 这是一份可独立接入其他仓库的识别模型交付包，不需要访问原大符仓库，也不需要 ROS、Ultralytics、PyTorch 或原始训练数据。输入图片，输出 R 标/扇叶类别及四个关键点；PnP、跟踪、运动预测、弹道和控制不包含在模型内。
 
@@ -12,7 +12,7 @@
 - `python/`：可运行的 CPU 图片/目录/视频推理示例。
 - `cpp/`：独立 C++ 解码器、可编译的解码示例，以及可选 OpenVINO 完整单图示例。
 - `repository_reference/`：原大符仓库相关代码快照和定位说明，接收方无需访问仓库。
-- `validation/`：历史导出一致性报告、本次交付示例验证报告。
+- `validation/`：历史导出一致性报告和历史交付示例验证报告。
 - `model_contract.json`：可机器读取的接口契约。
 - `SHA256SUMS`：包内文件校验值。
 
@@ -29,7 +29,7 @@ python python/infer.py --source /绝对路径/video.mp4 --output result_video --
 
 图片输出叠加图和 JSON；视频输出 `prediction.mp4` 和逐帧 `detections.jsonl`。输出目录必须为空，避免覆盖旧结果。示例不需要桌面窗口。
 
-默认 ONNX 路径相对于示例脚本解析；即使从其他目录启动也能找到模型。不要重命名模型或调整目录后不修改 `--model`。
+默认 ONNX 路径相对于示例脚本解析；即使从其他目录启动也能找到模型。更新模型时直接覆盖 `models/using_models.onnx`，或用 `--model` 显式指定其他路径。
 
 ## 最重要的接口约定
 
@@ -39,7 +39,9 @@ python python/infer.py --source /绝对路径/video.mp4 --output result_video --
 
 详细接口见 `docs/INTERFACE.md`。不能把这个模型直接喂给通用 YOLO Pose 的22通道解码器。
 
-## 版本及已知限制
+## 历史版本及已知限制
+
+以下记录针对上一版 `kpt-energy-home613-comp1000-20261111-384x640.onnx`，保留作对照；当前模型为 `using_models.onnx`。
 
 - YOLO11n-Pose，2026-11-11训练；家里613张＋国赛1000张，train1227 / val386，150轮。
 - 它是后来P2传统视觉精修之前的权重，不包含P2修正、模板标注或HSV颜色修正。
