@@ -7,51 +7,76 @@
   ],
   "points": {
     "P0": [
-      259.4294,
-      62.7233
+      258.7816,
+      58.4329
     ],
     "P1": [
-      71.2253,
-      252.0967
+      65.9511,
+      251.2634
     ],
     "P2": [
-      259.3617,
-      1059.6518
+      258.781,
+      1061.3563
     ],
     "P3": [
-      449.312,
-      252.0432
+      451.6008,
+      251.2634
     ]
   },
   "corners": [
     [
-      259.4294,
-      62.7233
+      258.7816,
+      58.4329
     ],
     [
-      71.2253,
-      252.0967
+      65.9511,
+      251.2634
     ],
     [
-      259.3617,
-      1059.6518
+      258.781,
+      1061.3563
     ],
     [
-      449.312,
-      252.0432
+      451.6008,
+      251.2634
     ]
   ],
   "image_size": {
     "width": 520,
     "height": 1080
   },
-  "derived_from": "template1.png",
+  "derived_from": "new_final_template.png (blue-annotated source)",
+  "raw_image_size": {
+    "width": 474,
+    "height": 1024
+  },
+  "raw_corners": [
+    [
+      236.9993,
+      53.9253
+    ],
+    [
+      53.9253,
+      236.9993
+    ],
+    [
+      236.9987,
+      1006.1042
+    ],
+    [
+      420.0625,
+      236.9993
+    ]
+  ],
   "transform": {
-    "crop_x0": 75,
-    "crop_y0": 33,
-    "scale": 1.0290135396518376,
-    "canvas_offset_x": 16,
-    "canvas_offset_y": 8,
-    "mapping": "new = canvas_offset + (old - crop_origin) * scale"
+    "scale": 1.053293,
+    "offset_x": 9.151939,
+    "offset_y": 1.633744,
+    "mapping": "output = offset + raw * scale (uniform scale + translation)",
+    "canvas_size": [
+      520,
+      1080
+    ],
+    "ref_mask_iou": 0.969282
   }
 }
