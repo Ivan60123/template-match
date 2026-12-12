@@ -39,9 +39,13 @@ from rune_model import DEFAULT_MODEL, RuneModel  # noqa: E402
 DEFAULT_MIN_ECC = 0.75
 DEFAULT_MAX_OBJECTS = 2
 DEFAULT_ROI_MARGIN = 0.12
-DEFAULT_ECC_MAX_ITERATIONS = 1000
+DEFAULT_ECC_MAX_ITERATIONS = 1500
 DEFAULT_ECC_EPSILON = 1e-7
 DEFAULT_ECC_GAUSS_SIZE = 5
+DEFAULT_PROVIDER = "CPUExecutionProvider"
+DEFAULT_MODEL_POLICY = "export"
+DEFAULT_TOPK = 128
+DEFAULT_MIN_MODEL_SCORE = 0.0
 
 MOTION_MAP = {
     "translation": cv2.MOTION_TRANSLATION,
@@ -530,11 +534,11 @@ def write_report(
         "model": str(model_path),
         "channel": args.channel,
         "motion": args.motion,
-        "model_policy": args.model_policy,
-        "topk": args.topk,
+        "model_policy": DEFAULT_MODEL_POLICY,
+        "topk": DEFAULT_TOPK,
         "min_ecc": args.min_ecc,
         "button": args.button,
-        "max_objects": args.max_objects,
+        "max_objects": DEFAULT_MAX_OBJECTS,
         "detected_non_r_count": len(all_results),
         "accepted_count": len(accepted),
         "detections": [_result_to_json(item) for item in all_results],
@@ -547,11 +551,7 @@ def run(args: argparse.Namespace) -> Path:
     template_path = ref.resolve_path(args.template, SCRIPT_DIR, "template.png")
     image_path = ref.resolve_path(args.input, SCRIPT_DIR, "input.png")
     corners_path = ref.resolve_path(args.corners_json, SCRIPT_DIR, "corners.json")
-    model_path = Path(args.model).expanduser()
-    if not model_path.is_absolute():
-        model_path = (Path.cwd() / model_path).resolve()
-    else:
-        model_path = model_path.resolve()
+    model_path = Path(DEFAULT_MODEL).expanduser().resolve()
 
     if not template_path.is_file():
         raise FileNotFoundError(f"找不到模板：{template_path}")
@@ -571,14 +571,14 @@ def run(args: argparse.Namespace) -> Path:
     log(f"[角点] {corners_path}")
     log(
         f"[ECC ] motion={args.motion}, min_score={args.min_ecc}, button={args.button}, "
-        f"channel={args.channel}, max_objects={args.max_objects}"
+        f"channel={args.channel}, max_objects={DEFAULT_MAX_OBJECTS}"
     )
 
     model = RuneModel(
         str(model_path),
-        provider=args.provider,
-        policy=args.model_policy,
-        topk=args.topk,
+        provider=DEFAULT_PROVIDER,
+        policy=DEFAULT_MODEL_POLICY,
+        topk=DEFAULT_TOPK,
     )
     accepted, all_results = process_image(
         image=image,
@@ -589,15 +589,15 @@ def run(args: argparse.Namespace) -> Path:
         motion=args.motion,
         min_ecc=args.min_ecc,
         button=args.button,
-        max_objects=args.max_objects,
-        min_model_score=args.min_model_score,
+        max_objects=DEFAULT_MAX_OBJECTS,
+        min_model_score=DEFAULT_MIN_MODEL_SCORE,
         max_iterations=args.ecc_max_iterations,
         epsilon=args.ecc_epsilon,
-        gauss_filter_size=args.ecc_gauss_size,
-        roi_margin=args.roi_margin,
+        gauss_filter_size=DEFAULT_ECC_GAUSS_SIZE,
+        roi_margin=DEFAULT_ROI_MARGIN,
     )
 
-    output_dir = Path(args.output_dir).expanduser().resolve() / "model_for_ECC_result"
+    output_dir = Path(args.output_dir).expanduser().resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     result_image_path = output_dir / f"{image_path.stem}_ecc_result.jpg"
     result_json_path = output_dir / f"{image_path.stem}_ecc_result.json"
@@ -641,9 +641,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--template", required=True, help="模板图片路径")
     parser.add_argument("--input", required=True, help="输入单张图片路径")
     parser.add_argument("--corners-json", required=True, help="模板四角 JSON 路径")
-    parser.add_argument("--output-dir", default=str(PROJECT_DIR / "output"), help="输出根目录")
-    parser.add_argument("--model", default=str(DEFAULT_MODEL), help="ONNX 模型路径")
-    parser.add_argument("--provider", default="CPUExecutionProvider", help="ONNX Runtime provider")
+    parser.add_argument("--output-dir", required=True, help="输出根目录")
     parser.add_argument("--channel", choices=["v", "gray"], default="v", help="ECC 亮度通道")
     parser.add_argument(
         "--motion",
@@ -659,19 +657,8 @@ def build_parser() -> argparse.ArgumentParser:
         default=1,
         help="0 表示取消 ECC 阈值筛选，1 表示使用 min-ecc 阈值筛选",
     )
-    parser.add_argument("--max-objects", type=int, default=DEFAULT_MAX_OBJECTS, help="最多保留目标数")
-    parser.add_argument(
-        "--model-policy",
-        choices=["export", "repository"],
-        default="export",
-        help="模型后处理阈值策略",
-    )
-    parser.add_argument("--topk", type=int, default=128, help="模型候选排序截断，0 表示全部")
-    parser.add_argument("--min-model-score", type=float, default=0.0, help="额外模型分数阈值")
     parser.add_argument("--ecc-max-iterations", type=int, default=DEFAULT_ECC_MAX_ITERATIONS)
     parser.add_argument("--ecc-epsilon", type=float, default=DEFAULT_ECC_EPSILON)
-    parser.add_argument("--ecc-gauss-size", type=int, default=DEFAULT_ECC_GAUSS_SIZE)
-    parser.add_argument("--roi-margin", type=float, default=DEFAULT_ROI_MARGIN)
     return parser
 
 
