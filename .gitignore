@@ -1,2 +1,6 @@
 # Local template/ECC test artifacts
 temp/
+
+# Python bytecode caches
+__pycache__/
+*.py[cod]
