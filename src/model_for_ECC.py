@@ -571,11 +571,7 @@ def _refine_one_template(
     result.corners = ecc_corners.astype(np.float32).copy()
     result.geometry_source = "ecc"
     result.inside_image = ref.inside_image(result.corners, image.shape)
-    if not result.inside_image:
-        result.status = "review_outside_image"
-    elif ref.polygon_area(result.corners) < 1.0:
-        result.status = "review_invalid_polygon"
-    elif config.button == 1 and float(ecc_score) < float(config.min_ecc):
+    if config.button == 1 and float(ecc_score) < float(config.min_ecc):
         result.status = "review_low_ecc"
     else:
         result.status = "accepted"
@@ -587,13 +583,12 @@ def _candidate_rank(result: EccResult) -> tuple[int, float]:
     priority = {
         "accepted": 0,
         "review_low_ecc": 1,
-        "review_outside_image": 2,
-        "review_invalid_polygon": 3,
-        "review_large_shift": 4,
-        "review_ecc_failed": 5,
-        "review_initial_failed": 6,
-        "review_template_missing": 7,
-        "review_invalid_initial_polygon": 8,
+        "review_invalid_polygon": 2,
+        "review_large_shift": 3,
+        "review_ecc_failed": 4,
+        "review_initial_failed": 5,
+        "review_template_missing": 6,
+        "review_invalid_initial_polygon": 7,
     }
     score = result.ecc_score if result.ecc_score is not None else float("-inf")
     return priority.get(result.status, 99), -float(score)
@@ -678,6 +673,7 @@ def result_to_json(result: EccResult) -> dict[str, object]:
 
 def draw_results(image: np.ndarray, results: Sequence[EccResult]) -> np.ndarray:
     output = image.copy()
+    height, width = output.shape[:2]
     for result in results:
         if (
             not result.accepted
@@ -686,9 +682,28 @@ def draw_results(image: np.ndarray, results: Sequence[EccResult]) -> np.ndarray:
         ):
             continue
         for line in ref.template_overlay_lines(result.template_image, result.final_warp):
-            contour = np.round(line).astype(np.int32).reshape(-1, 1, 2)
-            if contour.shape[0] >= 2:
-                cv2.polylines(output, [contour], True, (0, 255, 0), 1, cv2.LINE_AA)
+            contour = np.asarray(line, dtype=np.float64).reshape(-1, 2)
+            if contour.shape[0] < 2:
+                continue
+            for index in range(contour.shape[0]):
+                clipped = ref.clip_line_segment(
+                    contour[index],
+                    contour[(index + 1) % contour.shape[0]],
+                    width,
+                    height,
+                )
+                if clipped is None:
+                    continue
+                start, end = clipped
+                start_point = (
+                    int(np.clip(np.rint(start[0]), 0, width - 1)),
+                    int(np.clip(np.rint(start[1]), 0, height - 1)),
+                )
+                end_point = (
+                    int(np.clip(np.rint(end[0]), 0, width - 1)),
+                    int(np.clip(np.rint(end[1]), 0, height - 1)),
+                )
+                cv2.line(output, start_point, end_point, (0, 255, 0), 1, cv2.LINE_AA)
     return output
 
 

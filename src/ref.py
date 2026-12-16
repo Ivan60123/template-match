@@ -185,6 +185,55 @@ def transform_points(points: np.ndarray, warp: np.ndarray) -> np.ndarray:
     return transformed.reshape(-1, 2).astype(np.float32)
 
 
+def clip_line_segment(
+    first: np.ndarray | Sequence[float],
+    second: np.ndarray | Sequence[float],
+    width: int,
+    height: int,
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """Clip a line segment to the image rectangle using Liang-Barsky."""
+    if width <= 0 or height <= 0:
+        return None
+    x0, y0 = float(first[0]), float(first[1])
+    x1, y1 = float(second[0]), float(second[1])
+    dx = x1 - x0
+    dy = y1 - y0
+    x_min, y_min = 0.0, 0.0
+    x_max, y_max = float(width - 1), float(height - 1)
+    t_enter = 0.0
+    t_exit = 1.0
+
+    for p, q in (
+        (-dx, x0 - x_min),
+        (dx, x_max - x0),
+        (-dy, y0 - y_min),
+        (dy, y_max - y0),
+    ):
+        if abs(p) < 1e-12:
+            if q < 0.0:
+                return None
+            continue
+        ratio = q / p
+        if p < 0.0:
+            if ratio > t_exit:
+                return None
+            t_enter = max(t_enter, ratio)
+        else:
+            if ratio < t_enter:
+                return None
+            t_exit = min(t_exit, ratio)
+        if t_enter > t_exit:
+            return None
+
+    start = np.array([x0 + t_enter * dx, y0 + t_enter * dy], dtype=np.float64)
+    end = np.array([x0 + t_exit * dx, y0 + t_exit * dy], dtype=np.float64)
+    start[0] = np.clip(start[0], x_min, x_max)
+    start[1] = np.clip(start[1], y_min, y_max)
+    end[0] = np.clip(end[0], x_min, x_max)
+    end[1] = np.clip(end[1], y_min, y_max)
+    return start, end
+
+
 def template_overlay_lines(
     template_image: np.ndarray,
     warp: np.ndarray,
