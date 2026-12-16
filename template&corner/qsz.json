@@ -1,0 +1,61 @@
+{
+  "order": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "corner_semantics": [
+    "top-left",
+    "bottom-left",
+    "bottom-right",
+    "top-right"
+  ],
+  "image": "qsz.png",
+  "image_size": {
+    "width": 548,
+    "height": 507
+  },
+  "corners": [
+    [
+      7.63,
+      130.23
+    ],
+    [
+      7.91,
+      378.95
+    ],
+    [
+      537.09,
+      379.98
+    ],
+    [
+      537.24,
+      130.6
+    ]
+  ],
+  "annotation_image": "qsz.jpg",
+  "annotation_image_size": {
+    "width": 1840,
+    "height": 1702
+  },
+  "annotation_corners": [
+    [
+      26.8,
+      438.37
+    ],
+    [
+      27.72,
+      1273.31
+    ],
+    [
+      1804.54,
+      1276.76
+    ],
+    [
+      1805.05,
+      439.6
+    ]
+  ],
+  "coordinate_note": "corners are in PNG template pixels; annotation_corners are in JPG pixels"
+}

@@ -1,0 +1,61 @@
+{
+  "order": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "corner_semantics": [
+    "top-left",
+    "bottom-left",
+    "bottom-right",
+    "top-right"
+  ],
+  "image": "djd.png",
+  "image_size": {
+    "width": 791,
+    "height": 433
+  },
+  "corners": [
+    [
+      9.68,
+      111.08
+    ],
+    [
+      9.77,
+      323.71
+    ],
+    [
+      779.01,
+      325.64
+    ],
+    [
+      778.95,
+      115.14
+    ]
+  ],
+  "annotation_image": "djd.jpg",
+  "annotation_image_size": {
+    "width": 1840,
+    "height": 1007
+  },
+  "annotation_corners": [
+    [
+      23.18,
+      259.01
+    ],
+    [
+      23.38,
+      753.49
+    ],
+    [
+      1812.76,
+      757.97
+    ],
+    [
+      1812.63,
+      268.44
+    ]
+  ],
+  "coordinate_note": "corners are in PNG template pixels; annotation_corners are in JPG pixels"
+}

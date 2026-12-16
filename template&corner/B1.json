@@ -1,0 +1,61 @@
+{
+  "order": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "corner_semantics": [
+    "top-left",
+    "bottom-left",
+    "bottom-right",
+    "top-right"
+  ],
+  "image": "B1.png",
+  "image_size": {
+    "width": 812,
+    "height": 454
+  },
+  "corners": [
+    [
+      13.19,
+      123.91
+    ],
+    [
+      12.47,
+      338.1
+    ],
+    [
+      796.98,
+      338.44
+    ],
+    [
+      797.21,
+      124.86
+    ]
+  ],
+  "annotation_image": "B1.jpg",
+  "annotation_image_size": {
+    "width": 1840,
+    "height": 1028
+  },
+  "annotation_corners": [
+    [
+      30.52,
+      281.21
+    ],
+    [
+      28.89,
+      766.2
+    ],
+    [
+      1806.6,
+      766.97
+    ],
+    [
+      1807.13,
+      283.36
+    ]
+  ],
+  "coordinate_note": "corners are in PNG template pixels; annotation_corners are in JPG pixels"
+}

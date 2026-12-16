@@ -1,8 +1,0 @@
-/**:
-  ros__parameters:
-    use_rp_mode: false
-    param_file_path: "repos/configs/assets/param.yml" #参数文件路径
-    model_path: "repos/models/kpt-energy-4pt-color-20261110-384x640.onnx" #模型文件路径
-    config_file_path: "repos/configs/config/energy.toml" #配置文件路径
-    model_name: "yolov8"
-    model_game: "RMUC"
